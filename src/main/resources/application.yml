@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: ai-customer-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:54321/mydb
+    username: ${DB_USERNAME:admin}
+    password: ${DB_PASSWORD:admin123}
+    driver-class-name: org.postgresql.Driver
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+
+server:
+  port: 8080
+
+# API Configuration
+api:
+  gmail:
+    credentials-path: ${GMAIL_CREDENTIALS_PATH:credentials/gmail-credentials.json}
+    token-path: ${GMAIL_TOKEN_PATH:credentials/gmail-token.json}
+
+  shopify:
+    shop-url: ${SHOPIFY_SHOP_URL:}
+    api-key: ${SHOPIFY_API_KEY:}
+    api-secret: ${SHOPIFY_API_SECRET:}
+    access-token: ${SHOPIFY_ACCESS_TOKEN:}
+
+  airtable:
+    api-key: ${AIRTABLE_API_KEY:}
+    base-id: ${AIRTABLE_BASE_ID:}
+
+  webshipper:
+    api-url: ${WEBSHIPPER_API_URL:https://api.webshipper.io/v2}
+    api-key: ${WEBSHIPPER_API_KEY:}
+
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-4-turbo-preview}
+
+# Email Processing
+email:
+  check-interval: 60000  # 1 minute in milliseconds
+  batch-size: 10

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title='Review Email', content=~{::#content})}">
+<body>
+    <div id="content">
+        <div class="card">
+            <a href="/review" class="btn btn-secondary" style="margin-bottom: 1rem;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Queue
+            </a>
+
+            <h2 style="margin-bottom: 1rem;">
+                <i class="fa-solid fa-envelope"></i>
+                <span th:text="${item.email.subject}">Email Subject</span>
+            </h2>
+
+            <!-- Email Details -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div>
+                    <strong>From:</strong> <span th:text="${item.email.fromName ?: item.email.fromEmail}">sender</span>
+                </div>
+                <div>
+                    <strong>Email:</strong> <span th:text="${item.email.fromEmail}">email</span>
+                </div>
+                <div>
+                    <strong>Received:</strong> <span th:text="${#temporals.format(item.email.receivedAt, 'MMM dd, yyyy HH:mm')}">date</span>
+                </div>
+                <div>
+                    <strong>Priority:</strong> <span class="badge badge-warning" th:text="${item.queueItem.priority}">priority</span>
+                </div>
+            </div>
+
+            <!-- Customer Info -->
+            <div th:if="${item.customer}" class="card" style="background: #f8f9fa;">
+                <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-user"></i> Customer Info</h3>
+                <p><strong>Name:</strong> <span th:text="${item.customer.name}">name</span></p>
+                <p th:if="${item.customer.shopifyCustomerId}">
+                    <strong>Shopify ID:</strong> <span th:text="${item.customer.shopifyCustomerId}">id</span>
+                </p>
+            </div>
+
+            <!-- Original Email -->
+            <div class="card" style="border-left: 4px solid var(--wa-color-info);">
+                <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-envelope-open"></i> Original Email</h3>
+                <p style="white-space: pre-wrap;" th:text="${item.email.bodyText}">Email body</p>
+            </div>
+
+            <!-- AI Response -->
+            <div class="card" style="border-left: 4px solid var(--wa-color-success);">
+                <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-robot"></i> AI Generated Response</h3>
+
+                <form th:if="${item.response}"
+                      hx-post="@{/{id}/update(id=${item.response.id})}"
+                      hx-target="#alert-container"
+                      style="margin-bottom: 1rem;">
+                    <textarea
+                        name="responseText"
+                        rows="8"
+                        th:text="${item.response.responseText}"
+                        style="margin-bottom: 0.5rem;">Response</textarea>
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="fa-solid fa-save"></i> Update Response
+                    </button>
+                </form>
+
+                <p th:unless="${item.response}" style="color: #6c757d;">No AI response generated</p>
+            </div>
+
+            <!-- Suggested Actions -->
+            <div th:if="${!item.actions.isEmpty()}" class="card">
+                <h3 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-list-check"></i> Suggested Actions</h3>
+                <div th:each="action : ${item.actions}" style="margin-bottom: 0.5rem;">
+                    <span class="badge badge-info" th:text="${action.actionType}">action</span>
+                    <span class="badge badge-warning" th:text="${action.status}">status</span>
+                </div>
+            </div>
+
+            <!-- Alert Container -->
+            <div id="alert-container"></div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+                <button
+                    th:if="${item.response}"
+                    hx-post="@{/review/{id}/approve(id=${item.email.id})}"
+                    hx-vals='{"responseId": [[${item.response.id}]], "approvedBy": "admin"}'
+                    hx-target="#alert-container"
+                    hx-confirm="Are you sure you want to send this email?"
+                    class="btn btn-success">
+                    <i class="fa-solid fa-check"></i> Approve & Send
+                </button>
+
+                <button
+                    th:if="${item.response}"
+                    hx-post="@{/review/{id}/reject(id=${item.email.id})}"
+                    hx-vals='{"responseId": [[${item.response.id}]]}'
+                    hx-target="#alert-container"
+                    hx-confirm="Are you sure you want to reject this response?"
+                    class="btn btn-danger">
+                    <i class="fa-solid fa-times"></i> Reject
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

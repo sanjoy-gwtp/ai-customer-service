@@ -1,0 +1,24 @@
+# Copy this file to application-local.yml and fill in your credentials
+
+api:
+  gmail:
+    credentials-path: credentials/gmail-credentials.json
+    token-path: credentials/gmail-token.json
+
+  shopify:
+    shop-url: https://your-store.myshopify.com
+    api-key: your-shopify-api-key
+    api-secret: your-shopify-api-secret
+    access-token: your-shopify-access-token
+
+  airtable:
+    api-key: your-airtable-api-key
+    base-id: your-airtable-base-id
+
+  webshipper:
+    api-url: https://api.webshipper.io/v2
+    api-key: your-webshipper-api-key
+
+  openai:
+    api-key: sk-your-openai-api-key
+    model: gpt-4-turbo-preview

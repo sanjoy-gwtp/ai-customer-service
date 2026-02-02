@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(title='Review Queue', content=~{::#content})}">
+<body>
+    <div id="content">
+        <div class="card">
+            <h2 style="margin-bottom: 1rem;">
+                <i class="fa-solid fa-inbox"></i> Review Queue
+                <span class="badge badge-info" th:text="${items.size()} + ' items'">0 items</span>
+            </h2>
+
+            <div th:if="${items.isEmpty()}">
+                <p style="color: #6c757d; text-align: center; padding: 2rem;">
+                    <i class="fa-solid fa-check-circle" style="font-size: 3rem; display: block; margin-bottom: 1rem;"></i>
+                    No emails in review queue
+                </p>
+            </div>
+
+            <div th:each="item : ${items}" class="card" style="border-left: 4px solid var(--wa-color-primary);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                    <div>
+                        <h3 style="margin-bottom: 0.25rem;">
+                            <span th:text="${item.email.subject}">Subject</span>
+                        </h3>
+                        <p style="color: #6c757d; font-size: 0.875rem;">
+                            From: <strong th:text="${item.email.fromName ?: item.email.fromEmail}">sender</strong>
+                            (<span th:text="${item.email.fromEmail}">email</span>)
+                        </p>
+                        <p style="color: #6c757d; font-size: 0.875rem;">
+                            Received: <span th:text="${#temporals.format(item.email.receivedAt, 'MMM dd, yyyy HH:mm')}">date</span>
+                        </p>
+                    </div>
+                    <div>
+                        <span class="badge badge-warning" th:text="'Priority: ' + ${item.queueItem.priority}">Priority</span>
+                    </div>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: var(--wa-border-radius); margin-bottom: 1rem;">
+                    <strong style="display: block; margin-bottom: 0.5rem;">AI Suggested Response:</strong>
+                    <p th:text="${item.response?.responseText ?: 'No response generated'}">Response text</p>
+                </div>
+
+                <div th:if="${!item.actions.isEmpty()}" style="margin-bottom: 1rem;">
+                    <strong style="display: block; margin-bottom: 0.5rem;">Suggested Actions:</strong>
+                    <div th:each="action : ${item.actions}">
+                        <span class="badge badge-info" th:text="${action.actionType}">action</span>
+                    </div>
+                </div>
+
+                <div>
+                    <a th:href="@{/review/{id}(id=${item.email.id})}" class="btn btn-primary">
+                        <i class="fa-solid fa-eye"></i> Review
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
